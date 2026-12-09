@@ -3,6 +3,9 @@
 
 #define MONEY_FILE "money.txt"
 
-// want load balance, save balance, and a way to manage money
+double load_balance(void);
+void save_balance(double balance);
+void manage_money(void);
+
 
 #endif
