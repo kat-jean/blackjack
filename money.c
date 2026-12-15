@@ -25,3 +25,21 @@ void save_balance(double balance) {
     fclose(file);
 }
 
+void manage_money(void) {
+    double balance = load_balance();
+    double amount;
+    printf("\nCurrent balance: $%.2f\n", balance);
+    printf("Enter amount to add/withdraw (negative to withdraw): ");
+    if (scanf("%lf", &amount) != 1) {
+        while (getchar() != '\n');
+        printf(RED "Invalid input.\n" RESET);
+        return;
+    }
+    if (balance + amount < 0) {
+        printf(RED "Error: Cannot withdraw more than your current balance.\n" RESET);
+        return;
+    }
+    balance += amount;
+    save_balance(balance);
+    printf(GREEN "Updated balance: $%.2f\n" RESET, balance);
+}
