@@ -14,3 +14,14 @@ double load_balance(void) {
     fclose(file);
     return balance;
 }
+
+void save_balance(double balance) {
+    FILE *file = fopen(MONEY_FILE, "w");
+    if (!file) {
+        printf(RED "Error: Could not open %s for writing.\n" RESET, MONEY_FILE);
+        return;
+    }
+    fprintf(file, "%.2f\n", balance);
+    fclose(file);
+}
+
