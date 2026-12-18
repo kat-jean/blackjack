@@ -80,3 +80,56 @@ void return_discards(Shoe *shoe) {
     shoe->discard_count = 0;
     shuffle_shoe(shoe);
 }
+
+void print_card(Card c) {
+    const char *ranks[] = {"", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
+    const char *suits[] = {"H", "D", "C", "S"};
+
+    if (c.suit == 0 || c.suit == 1) {
+        printf(RED "[%s%s]" RESET " ", ranks[c.rank], suits[c.suit]);
+    } else {
+        printf(BLUE "[%s%s]" RESET " ", ranks[c.rank], suits[c.suit]);
+    }
+}
+
+int calculate_hand(Card *hand, int count, bool *is_soft) {
+    int total = 0;
+    int aces = 0;
+
+    Card *end = hand + count;
+    for (Card *p = hand; p < end; p++) {
+        if (p->rank == 1) {
+            aces++;
+            total += 11;
+        } else if (p->rank >= 10) {
+            total += 10;
+        } else {
+            total += p->rank;
+        }
+    }
+
+    while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
+    }
+
+    if (is_soft) {
+        *is_soft = (aces > 0);
+    }
+    return total;
+}
+
+void print_hand(const char *label, Card *hand, int count, bool hide_first) {
+    printf("%s: ", label);
+    for (int i = 0; i < count; i++) {
+        if (i == 0 && hide_first) {
+            printf("[??] ");
+        } else {
+            print_card(hand[i]);
+        }
+    }
+    if (!hide_first) {
+        printf("(Total: %d)", calculate_hand(hand, count, NULL));
+    }
+    printf("\n");
+}
