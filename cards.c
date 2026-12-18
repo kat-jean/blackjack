@@ -39,3 +39,44 @@ void init_shoe(Shoe *shoe, int num_decks) {
     }
     shuffle_shoe(shoe);
 }
+
+void free_shoe(Shoe *shoe) {
+    if (shoe->cards) {
+        free(shoe->cards);
+        shoe->cards = NULL;
+    }
+    if (shoe->discard) {
+        free(shoe->discard);
+        shoe->discard = NULL;
+    }
+    shoe->count = 0;
+    shoe->discard_count = 0;
+    shoe->capacity = 0;
+}
+
+Card draw_card(Shoe *shoe) {
+    if (shoe->count == 0) {
+        return_discards(shoe);
+    }
+
+    Card pulled = *(shoe->cards);
+
+    
+    Card *end = shoe->cards + (shoe->count - 1);
+    for (Card *p = shoe->cards; p < end; p++) {
+        *p = *(p + 1);
+    }
+    shoe->count--;
+
+    shoe->discard[shoe->discard_count++] = pulled;
+    return pulled;
+}
+
+void return_discards(Shoe *shoe) {
+    Card *end = shoe->discard + shoe->discard_count;
+    for (Card *p = shoe->discard; p < end; p++) {
+        shoe->cards[shoe->count++] = *p;
+    }
+    shoe->discard_count = 0;
+    shuffle_shoe(shoe);
+}
