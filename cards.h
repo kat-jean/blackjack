@@ -1,3 +1,6 @@
+// declares the Card and Shoe data structures along with all
+// functions for dynamic shoe allocation, shuffling, drawing,
+// discarding, freeing memory, hand calculation, and card display.
 #ifndef CARDS_H
 #define CARDS_H
 
