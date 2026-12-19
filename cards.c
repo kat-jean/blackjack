@@ -1,9 +1,11 @@
+// implements dynamic memory management for the blackjack shoe, shuffling, hand total/Ace logic, and colored terminal printing.
 #include <stdio.h>
 #include <stdlib.h>
 #include "cards.h"
 #include "colors.h"
 
-
+// purpose: randomly shuffles the active cards remaining in the shoe
+// takes shoe as a parameter and returns nothing
 void shuffle_shoe(Shoe *shoe) {
     for (int i = shoe->count - 1; i > 0; i--) {
         int j = rand() % (i + 1);
@@ -13,6 +15,9 @@ void shuffle_shoe(Shoe *shoe) {
     }
 }
 
+// purpose: dynamically allocates memory for the active shoe and discard arrays 
+// populates them with standard 52-card decks, and shuffles the shoe
+// takes shoe and num_decks as parameters and returns nothing
 void init_shoe(Shoe *shoe, int num_decks) {
     shoe->capacity = num_decks * 52;
     shoe->count = 0;
@@ -40,6 +45,8 @@ void init_shoe(Shoe *shoe, int num_decks) {
     shuffle_shoe(shoe);
 }
 
+// purpose: frees all dynamically allocated memory inside the Shoe struct
+// takes shoe as a parameter and returns nothing
 void free_shoe(Shoe *shoe) {
     if (shoe->cards) {
         free(shoe->cards);
@@ -54,6 +61,9 @@ void free_shoe(Shoe *shoe) {
     shoe->capacity = 0;
 }
 
+// purpose: removes the top card from the active shoe by shifting remaining
+// elements down, and stores the pulled card in the discard pile until the round ends
+// takes shoe as a parameter and returns the drawn card struct
 Card draw_card(Shoe *shoe) {
     if (shoe->count == 0) {
         return_discards(shoe);
@@ -72,6 +82,8 @@ Card draw_card(Shoe *shoe) {
     return pulled;
 }
 
+// purpose: moves all pulled cards from the discard pile back into the active shoe
+// takes shoe as a parameter and returns nothing
 void return_discards(Shoe *shoe) {
     Card *end = shoe->discard + shoe->discard_count;
     for (Card *p = shoe->discard; p < end; p++) {
@@ -81,6 +93,8 @@ void return_discards(Shoe *shoe) {
     shuffle_shoe(shoe);
 }
 
+// purpose: prints a single card with ANSI color formatting
+// takes c (the card struct) and returns nothing
 void print_card(Card c) {
     const char *ranks[] = {"", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
     const char *suits[] = {"H", "D", "C", "S"};
@@ -92,6 +106,10 @@ void print_card(Card c) {
     }
 }
 
+// traverses a hand using pointer incrementation to compute the "best" Blackjack total
+// (automatically downgrading Aces from 11 to 1 if the hand would bust)
+// takes hand, count, and is_soft as parameters
+// returns the total of the cards as an int
 int calculate_hand(Card *hand, int count, bool *is_soft) {
     int total = 0;
     int aces = 0;
@@ -119,6 +137,8 @@ int calculate_hand(Card *hand, int count, bool *is_soft) {
     return total;
 }
 
+// purpose: displays all cards in a hand along with the total when all cards are visible
+// takes label, hand, count, and hide_first, while returning nothing
 void print_hand(const char *label, Card *hand, int count, bool hide_first) {
     printf("%s: ", label);
     for (int i = 0; i < count; i++) {
