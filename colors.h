@@ -1,3 +1,4 @@
+// defines ANSI escape code macros used across the project for colored output
 #ifndef COLORS_H
 #define COLORS_H
 
